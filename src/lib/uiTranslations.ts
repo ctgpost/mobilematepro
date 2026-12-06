@@ -1007,6 +1007,12 @@ export const bengaliToEnglish: Record<string, string> = {
   "প্রোডাক্ট ও সেলস ব্যবস্থাপনা": "Product & Sales Management",
   "সেলস অপারেশন": "Sales Operations",
 
+  "বর্তমান মজুতের ক্রয়মূল্য": "Current Stock Purchase Value",
+  "নতুন মোবাইলের মজুতমূল্য": "New Mobile Stock Value",
+  "ব্যবহৃত মোবাইলের মজুতমূল্য": "Used Mobile Stock Value",
+  "সর্বমোট মজুতমূল্য": "Total Stock Value",
+  "নতুন মোবাইলের অংশ": "New Mobile Share",
+  "ব্যবহৃত মোবাইলের অংশ": "Used Mobile Share",
 };
 
 export const englishToBengali: Record<string, string> = {
@@ -1362,4 +1368,18 @@ export const englishToBengali: Record<string, string> = {
   "Remove User": "ব্যবহারকারী সরান",
   "Send Password Reset Link": "পাসওয়ার্ড রিসেট লিংক পাঠান",
 
+  "Current Stock Purchase Value": "বর্তমান মজুতের ক্রয়মূল্য",
+  "New Mobile Stock Value": "নতুন মোবাইলের মজুতমূল্য",
+  "Used Mobile Stock Value": "ব্যবহৃত মোবাইলের মজুতমূল্য",
+  "Total Stock Value": "সর্বমোট মজুতমূল্য",
+  "New Mobile Share": "নতুন মোবাইলের অংশ",
+  "Used Mobile Share": "ব্যবহৃত মোবাইলের অংশ",
+  "Product Status Analysis": "প্রোডাক্ট অবস্থা বিশ্লেষণ",
+  "New Product": "নতুন প্রোডাক্ট",
+  "Recent Activity": "সাম্প্রতিক কার্যক্রম",
+  "Latest sales and purchase transactions. Click a card to view details.": "সর্বশেষ বিক্রয় ও ক্রয়ের লেনদেন, বিস্তারিত দেখতে কার্ডে ক্লিক করুন",
+  "Details": "বিস্তারিত",
+  "There are no transactions to display right now.": "এই মুহূর্তে দেখানোর মতো কোনো লেনদেন নেই।",
+  "Out of Stock Alert": "আউট অফ স্টক সতর্কতা",
+  "Welcome! Check out your business summary.": "স্বাগতম! আপনার ব্যবসার সারসংক্ষেপ দেখুন।",
 };

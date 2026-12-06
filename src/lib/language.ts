@@ -7,12 +7,6 @@ export function getLanguage(): Language {
   catch { return "en"; }
 }
 
-// Translate complete phrases first, then known UI fragments around dynamic values.
-const orderedEntries = {
-  en: Object.entries(bengaliToEnglish).filter(([key]) => key.length > 1).sort((a, b) => b[0].length - a[0].length),
-  bn: Object.entries(englishToBengali).filter(([key]) => key.length > 1).sort((a, b) => b[0].length - a[0].length),
-} as const;
-
 const normalizeDigits = (value: string, lang: Language, source: string): string => {
   if (lang === "en") return value.replace(/[০-৯]/g, digit => String("০১২৩৪৫৬৭৮৯".indexOf(digit)));
   // Keep pure numbers and technical identifiers intact; localize digits in Bengali UI copy.
@@ -23,24 +17,24 @@ const normalizeDigits = (value: string, lang: Language, source: string): string 
 };
 
 const translate = (source: string, lang: Language): string => {
-  const hasSourceLanguageText = lang === "en" ? /[\u0980-\u09FF]/.test(source) : /[A-Za-z]/.test(source);
-  if (!hasSourceLanguageText) return normalizeDigits(source, lang, source);
   const table = lang === "en" ? bengaliToEnglish : englishToBengali;
   const exact = table[source];
-  if (exact) return normalizeDigits(exact, lang, source);
-  const trimmed = source.trim();
-  if (table[trimmed]) return normalizeDigits(source.replace(trimmed, table[trimmed]), lang, source);
+  if (exact !== undefined) return normalizeDigits(exact, lang, source);
 
-  let result = source;
-  for (const [key, value] of orderedEntries[lang]) {
-    if (result.includes(key)) result = result.split(key).join(value);
+  // Dynamic dashboard summaries are translated as complete templates, never by
+  // replacing fragments inside arbitrary user text or numbers.
+  if (lang === "en") {
+    const stockSummary = source.match(/^([0-9০-৯,]+)টি পণ্য • ([0-9০-৯,]+)টি একক$/);
+    if (stockSummary) {
+      return `${normalizeDigits(stockSummary[1], "en", stockSummary[1])} products • ${normalizeDigits(stockSummary[2], "en", stockSummary[2])} units`;
+    }
+    const outOfStock = source.match(/^([0-9০-৯,]+)টি প্রোডাক্ট আউট অফ স্টক \(বিক্রয় হয়েছে বা অনুপলব্ধ\)\.$/);
+    if (outOfStock) {
+      return `${normalizeDigits(outOfStock[1], "en", outOfStock[1])} products are out of stock (sold or unavailable).`;
+    }
   }
-  // Labels alongside a changing count, e.g. "Sales List (25)".
-  if (result === source && lang === "bn") {
-    const match = trimmed.match(/^(Sales List|In Stock|Found|Page)\s*([(:].*)$/);
-    if (match && table[match[1]]) result = source.replace(match[1], table[match[1]]);
-  }
-  return normalizeDigits(result, lang, source);
+
+  return normalizeDigits(source, lang, source);
 };
 
 const originalText = new WeakMap<Text, string>();
