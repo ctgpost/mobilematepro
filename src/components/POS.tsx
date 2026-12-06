@@ -191,18 +191,18 @@ export function POS() {
         .order("created_at", { ascending: true });
       if (error) throw error;
       const registeredRows = registered || [];
-      let imeiOptions = registeredRows.filter((row: any) => row.status === "in_stock").map((row: any) => row.imei as string);
+      let imeiOptions = registeredRows.filter((row: any) => (row.status === "in_stock" || row.status === "returned")).map((row: any) => row.imei as string);
       if (registeredRows.length > 0 && imeiOptions.length === 0) {
         toast.error("এই প্রোডাক্টের কোনো IMEI ডিভাইস বিক্রয়যোগ্য স্টকে নেই");
         return;
       }
-      if (imeiOptions.length === 0 && registeredRows.length === 0 && product.imei && /^\\d{15}$/.test(product.imei)) {
+      if (imeiOptions.length === 0 && registeredRows.length === 0 && product.imei && /^\d{15}$/.test(product.imei)) {
         // Legacy products.imei is only usable when registry confirms ownership.
         // A stale IMEI copied from another product must not reach the sale trigger.
         const { data: legacyDevice, error: legacyError } = await (supabase as any)
           .from("imei_registry").select("imei,product_id,status").eq("imei", product.imei).maybeSingle();
         if (legacyError) throw legacyError;
-        if (legacyDevice?.product_id === product.id && legacyDevice.status === "in_stock") {
+        if (legacyDevice?.product_id === product.id && (legacyDevice.status === "in_stock" || legacyDevice.status === "returned")) {
           imeiOptions = [legacyDevice.imei];
         }
       }
@@ -354,15 +354,20 @@ export function POS() {
   };
 
   const handleBarcodeScanned = async (barcode: string) => {
-    const cleanCode = barcode.replace(/\\D/g, "");
+    const cleanCode = barcode.replace(/\D/g, "");
     const { data: device } = await (supabase as any)
       .from("imei_registry").select("product_id,imei,status").eq("imei", cleanCode).maybeSingle();
-    const product = products?.find(p => p.barcode === barcode || p.imei === barcode || p.id === device?.product_id);
+    const product = products?.find(p =>
+      p.barcode === barcode ||
+      p.barcode === cleanCode ||
+      (p.imei || "").replace(/\D/g, "") === cleanCode ||
+      p.id === device?.product_id
+    );
     if (!product) {
       toast.error("এই বারকোড / IMEI দিয়ে পণ্য পাওয়া যায়নি");
       return;
     }
-    if (device?.status && device.status !== "in_stock") {
+    if (device?.status && device.status !== "in_stock" && device.status !== "returned") {
       toast.error("এই IMEI ডিভাইসটি বর্তমানে বিক্রয়যোগ্য স্টকে নেই");
       return;
     }
@@ -380,7 +385,9 @@ export function POS() {
       p.model?.toLowerCase().includes(searchLower) ||
       p.barcode?.toLowerCase().includes(searchLower);
     
-    const matchesImei = !imeiSearch || p.imei?.toLowerCase().includes(imeiLower);
+    const productImei = (p.imei || "").replace(/\D/g, "").toLowerCase();
+    const normalizedImeiSearch = imeiLower.replace(/\D/g, "");
+    const matchesImei = !imeiSearch || productImei.includes(normalizedImeiSearch) || p.imei?.toLowerCase().includes(imeiLower);
     
     const hasStock = showOutOfStock || p.stock_quantity > 0;
     
