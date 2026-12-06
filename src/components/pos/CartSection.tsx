@@ -71,8 +71,12 @@ export function CartSection({
                       <span className="text-xs text-muted-foreground">মূল্য:</span>
                       <Input
                         type="number"
+                        min="0.01"
                         step="0.01"
-                        value={item.customPrice}
+                        required
+                        aria-label={`${item.product.name} এর নতুন বিক্রয়মূল্য`}
+                        placeholder="নতুন মূল্য লিখুন"
+                        value={item.customPrice > 0 ? item.customPrice : ""}
                         onChange={(e) => onUpdatePrice(item.cartKey || item.product.id, parseFloat(e.target.value) || 0)}
                         className="w-20 lg:w-24 h-7 text-xs"
                       />

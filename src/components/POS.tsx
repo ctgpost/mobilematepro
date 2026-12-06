@@ -8,6 +8,7 @@ import { BarcodeScanner } from "./BarcodeScanner";
 import { ActivityLogger } from "@/hooks/useActivityLog";
 import { enqueueCompoundSale, isOnline } from "@/lib/offlineMutate";
 import { POSOfflineChecklist } from "./POSOfflineChecklist";
+import { getInitialPosSalePrice, isValidPosSalePrice } from "@/lib/posPricing";
 
 // Sub-components
 import { CartItem, Product, Customer } from "./pos/types";
@@ -221,7 +222,7 @@ export function POS() {
         return;
       }
       setCart(prev => [...prev, {
-        product, cartKey, quantity: 1, customPrice: Number(product.price),
+        product, cartKey, quantity: 1, customPrice: getInitialPosSalePrice(),
         imei: selectedImei, availableImeis: imeiOptions.length ? imeiOptions : undefined,
       }]);
       toast.success(`${product.name} কার্টে যোগ হয়েছে${selectedImei ? ` · IMEI ${selectedImei}` : ""}`);
@@ -294,7 +295,7 @@ export function POS() {
       return;
     }
 
-    const invalidPrice = cart.find(item => !(item.customPrice > 0));
+    const invalidPrice = cart.find(item => !isValidPosSalePrice(item.customPrice));
     if (invalidPrice) {
       toast.error(`${invalidPrice.product.name}: বিক্রয় মূল্য সঠিক নয়`);
       return;
